@@ -2,6 +2,7 @@ import type { Metadata } from "next";
 import { Suspense } from "react";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
+import { ensureSchema } from "@/lib/schema";
 import AdminNav from "@/components/admin-nav";
 
 export const metadata: Metadata = {
@@ -12,6 +13,9 @@ export const metadata: Metadata = {
 async function Shell({ children }: { children: React.ReactNode }) {
   // page de connexion : pas de menu
   if (!(await isAdmin())) return <>{children}</>;
+
+  // crée les tables/colonnes manquantes (messages, À propos, pages projets)
+  await ensureSchema();
 
   let unread = 0;
   try {

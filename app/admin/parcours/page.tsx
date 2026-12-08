@@ -148,7 +148,7 @@ async function ParcoursContent({ searchParams }: { searchParams: Promise<SP> }) 
               return (
                 <li key={i.id} className={`${card} overflow-hidden`}>
                   <div className="flex items-start gap-3 p-4 sm:p-5">
-                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i.kind === "diplome" ? "bg-indigo-50 text-indigo-600" : "bg-emerald-50 text-emerald-600"}`}>
+                    <span className={`flex h-10 w-10 shrink-0 items-center justify-center rounded-xl ${i.kind === "diplome" ? "bg-navy-50 text-navy-900" : "bg-emerald-50 text-emerald-600"}`}>
                       <Icon name="cap" className="h-5 w-5" />
                     </span>
                     <div className="min-w-0 flex-1">
@@ -159,13 +159,13 @@ async function ParcoursContent({ searchParams }: { searchParams: Promise<SP> }) 
                         {period && <span className="text-xs font-medium text-slate-400">{period}</span>}
                       </div>
                       <h3 className="mt-1.5 text-base font-semibold text-slate-900">{i.title}</h3>
-                      <p className="text-sm font-medium text-indigo-600">{i.school}</p>
+                      <p className="text-sm font-medium text-navy-900">{i.school}</p>
                       {i.description && <p className="mt-1.5 text-sm leading-relaxed text-slate-500">{i.description}</p>}
                     </div>
                   </div>
 
                   <details className="border-t border-slate-100">
-                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+                    <summary className="flex min-h-12 cursor-pointer list-none items-center justify-between gap-2 px-4 text-sm font-semibold text-navy-900 transition hover:bg-gold-50 sm:px-5 [&::-webkit-details-marker]:hidden">
                       <span className="flex items-center gap-2"><Icon name="edit" className="h-4 w-4" /> Modifier</span>
                     </summary>
                     <div className="space-y-4 bg-slate-50/70 p-4 sm:p-5">

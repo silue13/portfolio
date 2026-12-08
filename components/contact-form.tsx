@@ -7,15 +7,15 @@ import type { ContactState } from "@/lib/types";
 const initial: ContactState = { ok: false };
 
 const field =
-  "w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-base sm:py-2.5 sm:text-sm text-white placeholder:text-slate-500 transition focus:border-indigo-400 focus:outline-none focus:ring-4 focus:ring-indigo-500/20";
+  "w-full rounded-xl border border-white/10 bg-white/5 px-3.5 py-3 text-base sm:py-2.5 sm:text-sm text-white placeholder:text-slate-500 transition focus:border-gold-400 focus:outline-none focus:ring-4 focus:ring-gold-500/20";
 
 export default function ContactForm() {
   const [state, action, pending] = useActionState(sendMessage, initial);
 
   if (state.ok) {
     return (
-      <div role="status" className="rounded-2xl border border-emerald-400/30 bg-emerald-500/10 p-6 text-center">
-        <p className="text-2xl">✓</p>
+      <div role="status" className="rounded-2xl border border-gold-400/30 bg-gold-500/10 p-6 text-center">
+        <p className="text-2xl text-gold-300">✓</p>
         <p className="mt-2 text-base font-semibold text-white">Message envoyé</p>
         <p className="mt-1 text-sm text-slate-300">Merci ! Je te réponds dans les meilleurs délais.</p>
       </div>
@@ -54,7 +54,7 @@ export default function ContactForm() {
       <button
         type="submit"
         disabled={pending}
-        className="w-full rounded-xl bg-indigo-600 py-3.5 text-base sm:py-3 sm:text-sm font-semibold text-white shadow-sm transition hover:bg-indigo-500 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
+        className="w-full rounded-xl bg-gold-gradient py-3.5 text-base sm:py-3 sm:text-sm font-semibold text-navy-950 shadow-sm transition hover:brightness-110 active:scale-[0.99] disabled:cursor-not-allowed disabled:opacity-60"
       >
         {pending ? "Envoi en cours…" : "Envoyer le message"}
       </button>
