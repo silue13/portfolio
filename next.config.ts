@@ -11,6 +11,10 @@ const nextConfig: NextConfig = {
   /* config options here */
   experimental: {
     agentFeedback: true,
+    // envoi de photos et de captures depuis l'admin (Vercel limite les requêtes à 4,5 Mo)
+    serverActions: {
+      bodySizeLimit: "4mb",
+    },
   },
   cacheComponents: true,
   partialPrefetching: true,

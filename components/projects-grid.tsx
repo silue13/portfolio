@@ -1,13 +1,13 @@
 "use client";
 
 import { useState } from "react";
+import Link from "next/link";
 import type { Project } from "@/lib/types";
 
 type Filter = "all" | "data" | "web";
 
 function ProjectCard({ p }: { p: Project }) {
   const isData = p.category === "data";
-  const hasLink = Boolean(p.demo_url);
 
   const content = (
     <>
@@ -38,23 +38,20 @@ function ProjectCard({ p }: { p: Project }) {
             </span>
           ))}
         </div>
-        {hasLink && (
-          <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-xs font-medium text-white transition group-hover:bg-gold-500 group-hover:text-navy-950 sm:mt-6 sm:w-fit sm:text-sm">
-            Tester l&apos;application <span className="transition group-hover:translate-x-1">→</span>
-          </span>
-        )}
+        <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-xs font-medium text-white transition group-hover:bg-gold-500 group-hover:text-navy-950 sm:mt-6 sm:w-fit sm:text-sm">
+          Voir le projet <span className="transition group-hover:translate-x-1">→</span>
+        </span>
       </div>
     </>
   );
 
-  const base = "group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm";
-
-  return hasLink ? (
-    <a href={p.demo_url!} target="_blank" rel="noopener noreferrer" className={`${base} transition duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-xl hover:shadow-navy-900/10`}>
+  return (
+    <Link
+      href={`/projets/${encodeURIComponent(p.slug)}`}
+      className="group flex h-full flex-col overflow-hidden rounded-2xl border border-slate-200 bg-white shadow-sm transition duration-300 hover:-translate-y-1 hover:border-gold-300 hover:shadow-xl hover:shadow-navy-900/10"
+    >
       {content}
-    </a>
-  ) : (
-    <div className={base}>{content}</div>
+    </Link>
   );
 }
 

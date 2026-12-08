@@ -4,21 +4,17 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { inputClass, parseTech, safeUrl, slugify } from "@/lib/utils";
+import { fileToDataUrl as toDataUrl } from "@/lib/images";
 import ConfirmButton from "@/components/confirm-button";
 import { Banner, Field, Icon, PageHeader, btnPrimary, card, fileClass, iconBtn } from "@/components/admin-ui";
 
 const MAX_LOGO = 300 * 1024; // 300 Ko
-
-async function fileToDataUrl(file: FormDataEntryValue | null) {
-  if (!(file instanceof File) || file.size === 0) return null;
-  if (!file.type.startsWith("image/")) return null;
-  if (file.size > MAX_LOGO) throw new Error("Logo trop lourd : 300 Ko maximum.");
-  const buf = Buffer.from(await file.arrayBuffer());
-  return `data:${file.type};base64,${buf.toString("base64")}`;
-}
+const MAX_CAPTURE = 800 * 1024; // 800 Ko par capture
+const MAX_CAPTURES_PER_SEND = 4; // limite d'envoi (taille de requête)
 
 function refresh() {
   revalidatePath("/");
+  revalidatePath("/projets/[slug]", "page");
   revalidatePath("/admin");
 }
 
@@ -29,14 +25,52 @@ function readFields(formData: FormData) {
     category: formData.get("category") === "data" ? "data" : "web",
     demo: safeUrl(String(formData.get("demo_url") ?? "")),
     tech: String(formData.get("tech") ?? "").split(",").map((t) => t.trim()).filter(Boolean),
+    content: String(formData.get("content") ?? "").trim(),
+    repo: safeUrl(String(formData.get("repo_url") ?? "")),
   };
 }
 
 async function readLogo(formData: FormData) {
   try {
-    return await fileToDataUrl(formData.get("logo"));
+    return await toDataUrl(formData.get("logo"), MAX_LOGO);
   } catch {
     return "ERROR" as const;
+  }
+}
+
+async function readCaptures(formData: FormData) {
+  const files = formData.getAll("captures").filter((f) => f instanceof File && f.size > 0);
+  if (files.length > MAX_CAPTURES_PER_SEND) return "TOO_MANY" as const;
+  try {
+    const urls = await Promise.all(files.map((f) => toDataUrl(f, MAX_CAPTURE)));
+    return urls.filter((u): u is string => Boolean(u));
+  } catch {
+    return "ERROR" as const;
+  }
+}
+
+/**
+ * Description détaillée, lien du code et captures : enregistrés à part,
+ * pour que le reste du projet soit sauvegardé même si la migration
+ * db/a_propos_et_projets.sql n'a pas encore été exécutée.
+ * Renvoie false en cas d'échec.
+ */
+async function saveDetails(id: string, content: string, repo: string | null, captures: string[], removeIds: string[] = []) {
+  try {
+    await sql`update projects set content = ${content || null}, repo_url = ${repo} where id = ${id}`;
+    if (removeIds.length > 0) {
+      await sql`delete from project_images where project_id = ${id} and id::text = any(${removeIds}::text[])`;
+    }
+    for (const url of captures) {
+      await sql`
+        insert into project_images (project_id, data_url, position)
+        values (${id}, ${url}, (select coalesce(max(position), 0) + 1 from project_images where project_id = ${id}))
+      `;
+    }
+    return true;
+  } catch (error) {
+    console.error("Détails du projet non enregistrés:", error);
+    return false;
   }
 }
 
@@ -44,11 +78,14 @@ async function addProject(formData: FormData) {
   "use server";
   if (!(await isAdmin())) redirect("/admin/login");
 
-  const { title, summary, category, demo, tech } = readFields(formData);
+  const { title, summary, category, demo, tech, content, repo } = readFields(formData);
   const published = formData.get("published") === "on";
   const logo = await readLogo(formData);
+  const captures = await readCaptures(formData);
 
   if (logo === "ERROR") redirect("/admin?error=logo");
+  if (captures === "ERROR") redirect("/admin?error=capture");
+  if (captures === "TOO_MANY") redirect("/admin?error=captures");
   if (!title || !summary) redirect("/admin?error=fields");
 
   // la table exige un "slug" unique : on le génère à partir du titre
@@ -56,13 +93,16 @@ async function addProject(formData: FormData) {
   const taken = await sql`select 1 from projects where slug = ${slug} limit 1`;
   if (taken.length > 0) slug = `${slug}-${Math.random().toString(36).slice(2, 6)}`;
 
-  await sql`
+  const inserted = await sql`
     insert into projects (title, slug, category, summary, tech, demo_url, logo_url, published, position)
     values (${title}, ${slug}, ${category}, ${summary}, ${tech}::text[], ${demo}, ${logo}, ${published},
             (select coalesce(max(position), 0) + 1 from projects))
+    returning id
   `;
+  const needsDetails = Boolean(content || repo || captures.length > 0);
+  const detailsOk = !needsDetails || (await saveDetails(String(inserted[0].id), content, repo, captures));
   refresh();
-  redirect("/admin?ok=added");
+  redirect(detailsOk ? "/admin?ok=added" : "/admin?error=migration");
 }
 
 async function updateProject(formData: FormData) {
@@ -70,11 +110,15 @@ async function updateProject(formData: FormData) {
   if (!(await isAdmin())) redirect("/admin/login");
 
   const id = String(formData.get("id"));
-  const { title, summary, category, demo, tech } = readFields(formData);
+  const { title, summary, category, demo, tech, content, repo } = readFields(formData);
   const removeLogo = formData.get("remove_logo") === "on";
   const newLogo = await readLogo(formData);
+  const captures = await readCaptures(formData);
+  const removeCaptures = formData.getAll("remove_capture").map(String);
 
   if (newLogo === "ERROR") redirect("/admin?error=logo");
+  if (captures === "ERROR") redirect("/admin?error=capture");
+  if (captures === "TOO_MANY") redirect("/admin?error=captures");
   if (!title || !summary) redirect("/admin?error=fields");
 
   if (removeLogo) {
@@ -84,8 +128,11 @@ async function updateProject(formData: FormData) {
   } else {
     await sql`update projects set title = ${title}, summary = ${summary}, category = ${category}, tech = ${tech}::text[], demo_url = ${demo} where id = ${id}`;
   }
+  const hadDetails = formData.get("has_details") === "1";
+  const needsDetails = hadDetails || Boolean(content || repo || captures.length > 0 || removeCaptures.length > 0);
+  const detailsOk = !needsDetails || (await saveDetails(id, content, repo, captures, removeCaptures));
   refresh();
-  redirect("/admin?ok=saved");
+  redirect(detailsOk ? "/admin?ok=saved" : "/admin?error=migration");
 }
 
 async function togglePublished(formData: FormData) {
@@ -98,7 +145,13 @@ async function togglePublished(formData: FormData) {
 async function deleteProject(formData: FormData) {
   "use server";
   if (!(await isAdmin())) redirect("/admin/login");
-  await sql`delete from projects where id = ${String(formData.get("id"))}`;
+  const id = String(formData.get("id"));
+  await sql`delete from projects where id = ${id}`;
+  try {
+    await sql`delete from project_images where project_id = ${id}`;
+  } catch {
+    // table pas encore créée
+  }
   refresh();
   redirect("/admin?ok=deleted");
 }
@@ -125,7 +178,7 @@ async function moveProject(formData: FormData) {
 }
 
 /* ---------- formulaire partagé (ajout + modification) ---------- */
-function ProjectFields({ p }: { p?: Record<string, any> }) {
+function ProjectFields({ p, captures = [], detailsReady }: { p?: Record<string, any>; captures?: string[]; detailsReady: boolean }) {
   const category = p?.category === "web" ? "web" : "data";
   const radio =
     "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-600 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-indigo-500/20";
@@ -158,9 +211,58 @@ function ProjectFields({ p }: { p?: Record<string, any> }) {
         <input name="tech" defaultValue={parseTech(p?.tech).join(", ")} placeholder="Python, SQL, Power BI" className={inputClass} />
       </Field>
 
-      <Field label="Lien de démonstration (optionnel)" hint="Ajoute un bouton « Tester l'application » sur le site">
+      <Field label="Lien de démonstration (optionnel)" hint="Ajoute un bouton « Tester l'application » sur la page du projet">
         <input name="demo_url" type="url" defaultValue={p?.demo_url ?? ""} placeholder="https://…" className={inputClass} />
       </Field>
+
+      {/* ----- Page détaillée du projet ----- */}
+      <div className="space-y-4 rounded-xl border border-slate-200 bg-slate-50/60 p-3 sm:p-4">
+        <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Page détaillée</p>
+        {!detailsReady && (
+          <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
+            Pour activer ces champs, exécute une fois db/a_propos_et_projets.sql dans Neon.
+          </p>
+        )}
+        {p && detailsReady && <input type="hidden" name="has_details" value="1" />}
+
+        <Field label="Description détaillée (optionnel)" hint="Contexte, objectifs, démarche, résultats… Ligne vide = paragraphe · « - » = puce · « ## » = sous-titre.">
+          <textarea
+            name="content"
+            rows={8}
+            defaultValue={p?.content ?? ""}
+            placeholder={"## Contexte\nPourquoi ce projet…\n\n## Résultats\n- Ce que ça a apporté"}
+            className={inputClass}
+          />
+        </Field>
+
+        <Field label="Lien du code source (optionnel)" hint="GitHub, GitLab… Ajoute un bouton « Voir le code »">
+          <input name="repo_url" type="url" defaultValue={p?.repo_url ?? ""} placeholder="https://github.com/…" className={inputClass} />
+        </Field>
+
+        <Field label="Ajouter des captures d'écran" hint="4 images maximum par envoi, 800 Ko chacune. La première sert d'image principale.">
+          <input name="captures" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className={fileClass} />
+        </Field>
+
+        {captures.length > 0 && (
+          <fieldset>
+            <legend className="mb-2 text-xs font-semibold uppercase tracking-wider text-slate-500">Captures actuelles (coche pour supprimer)</legend>
+            <ul className="grid grid-cols-2 gap-2 sm:grid-cols-4">
+              {captures.map((cid, i) => (
+                <li key={cid}>
+                  <label className="group relative block cursor-pointer overflow-hidden rounded-lg border border-slate-200 bg-white has-[:checked]:border-red-400 has-[:checked]:ring-2 has-[:checked]:ring-red-200">
+                    {/* eslint-disable-next-line @next/next/no-img-element */}
+                    <img src={`/api/capture/${cid}`} alt={`Capture ${i + 1}`} className="aspect-video w-full object-cover group-has-[:checked]:opacity-40" />
+                    <span className="flex items-center gap-1.5 px-2 py-1.5 text-[11px] text-slate-600">
+                      <input type="checkbox" name="remove_capture" value={cid} className="h-3.5 w-3.5" />
+                      {i === 0 ? "Principale" : `Capture ${i + 1}`}
+                    </span>
+                  </label>
+                </li>
+              ))}
+            </ul>
+          </fieldset>
+        )}
+      </div>
 
       <Field label={p ? "Remplacer le logo" : "Logo (300 Ko maximum)"}>
         <input name="logo" type="file" accept="image/*" className={fileClass} />
@@ -183,14 +285,39 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
   const sp = await searchParams;
 
   let projects: any[] = [];
+  let detailsReady = true;
   try {
     projects = await sql`
-      select id, title, category, summary, tech, demo_url, logo_url, published
+      select id, slug, title, category, summary, tech, demo_url, logo_url, published, content, repo_url
       from projects
       order by position asc nulls last, created_at desc
     `;
-  } catch (error) {
-    console.error("Erreur récupération projets:", error);
+  } catch {
+    // colonnes de la page détaillée absentes : migration pas encore faite
+    detailsReady = false;
+    try {
+      projects = await sql`
+        select id, slug, title, category, summary, tech, demo_url, logo_url, published
+        from projects
+        order by position asc nulls last, created_at desc
+      `;
+    } catch (error) {
+      console.error("Erreur récupération projets:", error);
+    }
+  }
+
+  const capturesByProject = new Map<string, string[]>();
+  if (detailsReady) {
+    try {
+      const imgs = await sql`select id, project_id from project_images order by position asc, created_at asc`;
+      for (const i of imgs) {
+        const list = capturesByProject.get(String(i.project_id)) ?? [];
+        list.push(String(i.id));
+        capturesByProject.set(String(i.project_id), list);
+      }
+    } catch {
+      detailsReady = false;
+    }
   }
 
   const total = projects.length;
@@ -214,7 +341,13 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
       {sp.ok && <Banner kind="ok">{okMsg[sp.ok] ?? "Fait."}</Banner>}
       {sp.error && (
         <Banner kind="error">
-          {sp.error === "logo" ? "Logo trop lourd (300 Ko maximum) : rien n'a été enregistré." : "Le titre et le résumé sont obligatoires."}
+          {{
+            logo: "Logo trop lourd (300 Ko maximum) : rien n'a été enregistré.",
+            capture: "Une capture est trop lourde (800 Ko maximum) : rien n'a été enregistré.",
+            captures: "4 captures maximum par envoi : rien n'a été enregistré.",
+            migration:
+              "Le projet est enregistré, mais pas sa page détaillée (description, lien du code, captures) : exécute une fois db/a_propos_et_projets.sql dans Neon.",
+          }[sp.error] ?? "Le titre et le résumé sont obligatoires."}
         </Banner>
       )}
 
@@ -238,7 +371,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
           <Icon name="plus" className="h-5 w-5" /> Nouveau projet
         </summary>
         <form action={addProject} className={`${card} mt-3 space-y-4 p-4 sm:p-6`}>
-          <ProjectFields />
+          <ProjectFields detailsReady={detailsReady} />
           <label className="flex min-h-11 items-center gap-2.5 rounded-xl bg-slate-50 px-3 text-sm font-medium text-slate-700">
             <input type="checkbox" name="published" defaultChecked className="h-4 w-4 rounded border-slate-300 text-indigo-600" />
             Rendre visible tout de suite sur le site
@@ -320,6 +453,12 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
                   </button>
                 </form>
 
+                {p.published && p.slug && (
+                  <a href={`/projets/${encodeURIComponent(p.slug)}`} target="_blank" rel="noopener noreferrer" className={iconBtn}>
+                    <Icon name="external" className="h-4 w-4" /> Voir la page
+                  </a>
+                )}
+
                 <form action={deleteProject} className="ml-auto">
                   <input type="hidden" name="id" value={p.id} />
                   <ConfirmButton
@@ -339,7 +478,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
                 </summary>
                 <form action={updateProject} className="space-y-4 bg-slate-50/70 p-4 sm:p-5">
                   <input type="hidden" name="id" value={p.id} />
-                  <ProjectFields p={p} />
+                  <ProjectFields p={p} captures={capturesByProject.get(String(p.id)) ?? []} detailsReady={detailsReady} />
                   <button type="submit" className={`${btnPrimary} w-full sm:w-auto`}>
                     Enregistrer les modifications
                   </button>

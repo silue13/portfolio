@@ -6,6 +6,7 @@ import { displayUrl, formatPeriod, parseTech, safeUrl } from "@/lib/utils";
 import type { Item, Project } from "@/lib/types";
 import ProjectsGrid from "@/components/projects-grid";
 import ContactForm from "@/components/contact-form";
+import RichText from "@/components/rich-text";
 
 function SectionTitle({ label, title }: { label: string; title: string }) {
   return (
@@ -187,7 +188,7 @@ async function ProjectsList() {
   let projects: Project[] = [];
   try {
     const rows = await sql`
-      select id, title, category, summary, tech, demo_url,
+      select id, slug, title, category, summary, tech, demo_url,
              (logo_url is not null) as has_logo, coalesce(length(logo_url), 0) as logo_v
       from projects
       where published = true
@@ -195,6 +196,7 @@ async function ProjectsList() {
     `;
     projects = rows.map((r): Project => ({
       id: String(r.id),
+      slug: String(r.slug ?? r.id),
       title: String(r.title),
       category: r.category === "data" ? "data" : "web",
       summary: String(r.summary ?? ""),
@@ -275,7 +277,8 @@ function Skeleton() {
 async function HomeContent() {
   await connection();
   const profile = await getProfile();
-  const { name: NAME, title: TITLE, bio: BIO, email: EMAIL, skills: SKILLS } = profile;
+  const { name: NAME, title: TITLE, bio: BIO, email: EMAIL, skills: SKILLS, about: ABOUT, photo_src: PHOTO } = profile;
+  const hasAbout = Boolean(ABOUT || PHOTO);
 
   const phoneDigits = profile.phone.replace(/\D/g, "");
   const github = safeUrl(profile.github);
@@ -315,6 +318,7 @@ async function HomeContent() {
             <span className="max-w-[10rem] truncate text-xs font-bold tracking-wide sm:max-w-none sm:text-sm">{NAME}</span>
           </a>
           <div className="flex items-center gap-4 text-xs text-slate-300 sm:gap-6 sm:text-sm">
+            {hasAbout && <a href="#a-propos" className="hidden transition hover:text-gold-200 sm:inline">À propos</a>}
             <a href="#projets" className="transition hover:text-gold-200">Projets</a>
             <a href="#parcours" className="transition hover:text-gold-200">Parcours</a>
             <a href="#contact" className="rounded-lg border border-gold-400/40 px-3 py-1.5 font-medium text-gold-200 transition hover:bg-gold-400/10">Contact</a>
@@ -370,6 +374,47 @@ async function HomeContent() {
                 {SKILLS.map((s) => (
                   <SkillChip key={s} name={s} />
                 ))}
+              </div>
+            </div>
+          </section>
+        )}
+
+        {/* À propos */}
+        {hasAbout && (
+          <section id="a-propos" className="scroll-mt-16 border-b border-slate-200 py-14 sm:py-20 lg:py-24">
+            <div className={`mx-auto grid max-w-5xl items-center gap-10 px-4 sm:px-6 ${PHOTO ? "md:grid-cols-[minmax(0,2fr)_minmax(0,3fr)] lg:gap-16" : ""}`}>
+              {PHOTO && (
+                <div className="relative mx-auto w-full max-w-[280px] sm:max-w-xs">
+                  {/* cadre doré décalé, rappel du logo */}
+                  <div className="absolute -inset-3 translate-x-3 translate-y-3 border-2 border-gold-400" aria-hidden="true" />
+                  {/* eslint-disable-next-line @next/next/no-img-element */}
+                  <img
+                    src={PHOTO}
+                    alt={`Photo de ${NAME}`}
+                    width={320}
+                    height={400}
+                    loading="lazy"
+                    className="relative aspect-[4/5] w-full bg-navy-900 object-cover shadow-xl"
+                  />
+                </div>
+              )}
+              <div>
+                <SectionTitle label="Qui suis-je ?" title="À propos" />
+                {ABOUT ? (
+                  <RichText text={ABOUT} className="text-sm leading-relaxed text-slate-600 sm:text-base" />
+                ) : (
+                  BIO && <p className="text-sm leading-relaxed text-slate-600 sm:text-base">{BIO}</p>
+                )}
+                <div className="mt-7 flex flex-wrap gap-3">
+                  <a href="#contact" className="rounded-xl bg-navy-900 px-5 py-3 text-sm font-semibold text-gold-200 transition hover:bg-navy-800">
+                    Discutons de ton projet
+                  </a>
+                  {linkedin && (
+                    <a href={linkedin} target="_blank" rel="noopener noreferrer" className="rounded-xl border border-slate-300 px-5 py-3 text-sm font-semibold text-navy-900 transition hover:border-gold-400 hover:bg-gold-50">
+                      Mon LinkedIn
+                    </a>
+                  )}
+                </div>
               </div>
             </div>
           </section>

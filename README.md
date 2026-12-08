@@ -26,5 +26,17 @@ Ces mêmes variables doivent être ajoutées dans Vercel (Settings → Environme
 
 ## Base de données
 
-Tables : `projects`, `education`, `profile`, `contact_messages`.
-Pour le formulaire de contact, exécute une fois `db/contact_messages.sql` dans l'éditeur SQL de Neon.
+Tables : `projects`, `project_images`, `education`, `profile`, `contact_messages`.
+
+À exécuter une fois dans l'éditeur SQL de Neon :
+
+- `db/contact_messages.sql` : formulaire de contact
+- `db/a_propos_et_projets.sql` : section « À propos » (texte + photo) et pages détaillées des projets (description, lien du code, captures d'écran)
+
+## Mise en forme des textes longs
+
+Dans les champs « Texte de présentation » et « Description détaillée » :
+
+- une ligne vide crée un nouveau paragraphe
+- `- ` en début de ligne crée une liste à puces
+- `## ` en début de ligne crée un sous-titre

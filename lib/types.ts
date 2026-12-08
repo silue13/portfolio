@@ -1,5 +1,6 @@
 export type Project = {
   id: string;
+  slug: string;
   title: string;
   category: "data" | "web";
   summary: string;
