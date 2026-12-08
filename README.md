@@ -28,10 +28,11 @@ Ces mêmes variables doivent être ajoutées dans Vercel (Settings → Environme
 
 Tables : `projects`, `project_images`, `education`, `profile`, `contact_messages`.
 
-À exécuter une fois dans l'éditeur SQL de Neon :
+Les tables et colonnes ajoutées au fil des versions (messages de contact, section « À propos », pages détaillées des projets) sont **créées automatiquement** à la première visite de l'espace admin ou au premier message reçu (`lib/schema.ts`). Les fichiers du dossier `db/` restent disponibles pour une création manuelle dans l'éditeur SQL de Neon.
 
-- `db/contact_messages.sql` : formulaire de contact
-- `db/a_propos_et_projets.sql` : section « À propos » (texte + photo) et pages détaillées des projets (description, lien du code, captures d'écran)
+## Ajouter un projet à partir d'un lien
+
+Dans Admin → Projets → Nouveau projet, colle le lien de l'application (ou de son dépôt GitHub) puis clique sur « Analyser » : titre, résumé, catégorie, technologies (avec leurs icônes), liens, logo, image d'aperçu et description (README) sont pré-remplis. Vérifie, puis enregistre.
 
 ## Mise en forme des textes longs
 

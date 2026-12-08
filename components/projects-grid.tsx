@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import { TechTag } from "@/components/tech-chip";
 import type { Project } from "@/lib/types";
 
 type Filter = "all" | "data" | "web";
@@ -33,9 +34,7 @@ function ProjectCard({ p }: { p: Project }) {
         <p className="mt-2 flex-1 text-xs leading-relaxed text-slate-600 sm:text-sm">{p.summary}</p>
         <div className="mt-4 flex flex-wrap gap-1.5 sm:gap-2">
           {p.tech.map((t) => (
-            <span key={t} className="rounded-md bg-slate-100 px-2 py-0.5 text-[11px] font-medium text-slate-700 sm:py-1 sm:text-xs">
-              {t}
-            </span>
+            <TechTag key={t} name={t} />
           ))}
         </div>
         <span className="mt-5 inline-flex w-full items-center justify-center gap-2 rounded-xl bg-navy-900 px-4 py-2.5 text-xs font-medium text-white transition group-hover:bg-gold-500 group-hover:text-navy-950 sm:mt-6 sm:w-fit sm:text-sm">

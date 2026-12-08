@@ -50,8 +50,8 @@ async function MessagesContent() {
 
       {tableMissing && (
         <div className="mb-5 rounded-xl border border-amber-200 bg-amber-50 p-4 text-sm text-amber-800">
-          La table <code className="font-mono">contact_messages</code> est introuvable. Exécute le fichier{" "}
-          <code className="font-mono">db/contact_messages.sql</code> dans l&apos;éditeur SQL de Neon.
+          Impossible de lire les messages pour le moment. Vérifie que la variable <code className="font-mono">DATABASE_URL</code> est bien
+          renseignée dans Vercel, puis recharge la page (la table des messages se crée toute seule).
         </div>
       )}
 
@@ -63,17 +63,17 @@ async function MessagesContent() {
         )}
 
         {messages.map((m) => (
-          <li key={m.id} className={`${card} overflow-hidden ${m.read ? "" : "border-indigo-300 ring-2 ring-indigo-100"}`}>
+          <li key={m.id} className={`${card} overflow-hidden ${m.read ? "" : "border-gold-300 ring-2 ring-gold-100"}`}>
             <div className="flex items-start gap-3 p-4 sm:p-5">
-              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-bold text-white">
+              <span className="flex h-11 w-11 shrink-0 items-center justify-center rounded-full bg-gradient-to-br from-navy-900 to-navy-700 text-sm font-bold text-gold-200">
                 {m.name.slice(0, 2).toUpperCase()}
               </span>
               <div className="min-w-0 flex-1">
                 <div className="flex flex-wrap items-center gap-2">
                   <h2 className="truncate text-base font-semibold text-slate-900">{m.name}</h2>
-                  {!m.read && <span className="rounded-full bg-indigo-600 px-2 py-0.5 text-[10px] font-semibold text-white">Nouveau</span>}
+                  {!m.read && <span className="rounded-full bg-navy-900 px-2 py-0.5 text-[10px] font-semibold text-white">Nouveau</span>}
                 </div>
-                <a href={`mailto:${m.email}`} className="block truncate text-sm font-medium text-indigo-600 hover:underline">{m.email}</a>
+                <a href={`mailto:${m.email}`} className="block truncate text-sm font-medium text-navy-900 hover:underline">{m.email}</a>
                 <p className="text-xs text-slate-400">{fmt(m.created_at)}</p>
                 <p className="mt-3 whitespace-pre-wrap break-words text-sm leading-relaxed text-slate-700">{m.message}</p>
               </div>
@@ -82,7 +82,7 @@ async function MessagesContent() {
             <div className="flex flex-wrap items-center gap-2 border-t border-slate-100 bg-slate-50/70 px-3 py-2.5 sm:px-4">
               <a
                 href={`mailto:${m.email}?subject=${encodeURIComponent("Re: ton message sur mon portfolio")}`}
-                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white transition hover:bg-indigo-600"
+                className="inline-flex h-10 items-center gap-1.5 rounded-lg bg-slate-900 px-3.5 text-xs font-semibold text-white transition hover:bg-navy-900"
               >
                 <Icon name="mail" className="h-4 w-4" /> Répondre
               </a>

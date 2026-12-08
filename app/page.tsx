@@ -7,6 +7,7 @@ import type { Item, Project } from "@/lib/types";
 import ProjectsGrid from "@/components/projects-grid";
 import ContactForm from "@/components/contact-form";
 import RichText from "@/components/rich-text";
+import { SkillChip } from "@/components/tech-chip";
 
 function SectionTitle({ label, title }: { label: string; title: string }) {
   return (
@@ -15,104 +16,6 @@ function SectionTitle({ label, title }: { label: string; title: string }) {
       <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-navy-950 sm:mt-2 sm:text-4xl">{title}</h2>
       <div className="mt-3 h-1 w-14 rounded-full bg-gold-gradient" />
     </div>
-  );
-}
-
-/* ---------- Icônes des compétences ---------- */
-
-type SkillIconInfo =
-  | { kind: "img"; src: string }
-  | { kind: "badge"; text: string; bg: string; fg: string };
-
-const devicon = (slug: string) =>
-  `https://cdn.jsdelivr.net/gh/devicons/devicon@v2.16.0/icons/${slug}/${slug}-original.svg`;
-
-const img = (slug: string): SkillIconInfo => ({ kind: "img", src: devicon(slug) });
-const badge = (text: string, bg: string, fg = "#ffffff"): SkillIconInfo => ({ kind: "badge", text, bg, fg });
-
-const SKILL_ICONS: Record<string, SkillIconInfo> = {
-  python: img("python"),
-  html: img("html5"),
-  html5: img("html5"),
-  css: img("css3"),
-  css3: img("css3"),
-  javascript: img("javascript"),
-  js: img("javascript"),
-  typescript: img("typescript"),
-  ts: img("typescript"),
-  react: img("react"),
-  nextjs: img("nextjs"),
-  nodejs: img("nodejs"),
-  node: img("nodejs"),
-  postgresql: img("postgresql"),
-  postgres: img("postgresql"),
-  mysql: img("mysql"),
-  git: img("git"),
-  github: img("github"),
-  docker: img("docker"),
-  r: img("r"),
-  tailwind: img("tailwindcss"),
-  tailwindcss: img("tailwindcss"),
-  figma: img("figma"),
-  php: img("php"),
-  jupyter: img("jupyter"),
-  pandas: img("pandas"),
-  numpy: img("numpy"),
-  supabase: img("supabase"),
-  vscode: img("vscode"),
-
-  excel: badge("X", "#217346"),
-  powerquery: badge("PQ", "#0E7A6B"),
-  powerbi: badge("BI", "#F2C811", "#1f2937"),
-  sql: badge("SQL", "#475569"),
-  word: badge("W", "#2B579A"),
-  powerpoint: badge("P", "#D24726"),
-  googlesheets: badge("GS", "#0F9D58"),
-  appsscript: badge("AS", "#4285F4"),
-  googleappsscript: badge("AS", "#4285F4"),
-  tableau: badge("T", "#E97627"),
-  spss: badge("SPSS", "#1F4E79"),
-  stata: badge("St", "#1A5F8A"),
-  eviews: badge("EV", "#7C3AED"),
-};
-
-function normalizeSkill(name: string) {
-  if (!name) return "";
-  return name
-    .toLowerCase()
-    .normalize("NFD")
-    .replace(/[\u0300-\u036f]/g, "")
-    .replace(/[^a-z0-9]/g, "");
-}
-
-function getSkillIcon(name: string): SkillIconInfo {
-  const known = SKILL_ICONS[normalizeSkill(name)];
-  if (known) return known;
-  const words = (name || "").trim().split(/\s+/).filter(Boolean);
-  const initials =
-    words.length > 1
-      ? (words[0][0] + words[1][0]).toUpperCase()
-      : (name || "").trim().slice(0, 2).toUpperCase();
-  return { kind: "badge", text: initials || "?", bg: "#EEF2F8", fg: "#11273F" };
-}
-
-function SkillChip({ name }: { name: string }) {
-  const icon = getSkillIcon(name);
-  return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-2 pr-3.5 text-xs sm:text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-gold-300 hover:shadow-md">
-      {icon.kind === "img" ? (
-        // eslint-disable-next-line @next/next/no-img-element
-        <img src={icon.src} alt="" loading="lazy" className="h-5 w-5 sm:h-6 sm:w-6 object-contain" />
-      ) : (
-        <span
-          className="flex h-5 w-5 sm:h-6 sm:w-6 items-center justify-center rounded-md px-1 text-[9px] sm:text-[10px] font-bold leading-none"
-          style={{ backgroundColor: icon.bg, color: icon.fg }}
-        >
-          {icon.text}
-        </span>
-      )}
-      {name}
-    </span>
   );
 }
 

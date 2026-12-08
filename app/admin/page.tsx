@@ -4,13 +4,14 @@ import { revalidatePath } from "next/cache";
 import { sql } from "@/lib/db";
 import { isAdmin } from "@/lib/auth";
 import { inputClass, parseTech, safeUrl, slugify } from "@/lib/utils";
-import { fileToDataUrl as toDataUrl } from "@/lib/images";
+import { dataUrlFromField, fileToDataUrl as toDataUrl } from "@/lib/images";
+import ProjectImport from "@/components/project-import";
 import ConfirmButton from "@/components/confirm-button";
 import { Banner, Field, Icon, PageHeader, btnPrimary, card, fileClass, iconBtn } from "@/components/admin-ui";
 
 const MAX_LOGO = 300 * 1024; // 300 Ko
 const MAX_CAPTURE = 800 * 1024; // 800 Ko par capture
-const MAX_CAPTURES_PER_SEND = 4; // limite d'envoi (taille de requête)
+const MAX_CAPTURES_PER_SEND = 3; // limite d'envoi (requête de 4 Mo maximum, image auto comprise)
 
 function refresh() {
   revalidatePath("/");
@@ -32,7 +33,8 @@ function readFields(formData: FormData) {
 
 async function readLogo(formData: FormData) {
   try {
-    return await toDataUrl(formData.get("logo"), MAX_LOGO);
+    // un fichier choisi à la main est prioritaire sur l'icône récupérée automatiquement
+    return (await toDataUrl(formData.get("logo"), MAX_LOGO)) ?? dataUrlFromField(formData.get("logo_data"), MAX_LOGO);
   } catch {
     return "ERROR" as const;
   }
@@ -43,7 +45,9 @@ async function readCaptures(formData: FormData) {
   if (files.length > MAX_CAPTURES_PER_SEND) return "TOO_MANY" as const;
   try {
     const urls = await Promise.all(files.map((f) => toDataUrl(f, MAX_CAPTURE)));
-    return urls.filter((u): u is string => Boolean(u));
+    // image d'aperçu récupérée automatiquement : placée en premier
+    const auto = dataUrlFromField(formData.get("capture_data"), MAX_CAPTURE);
+    return [auto, ...urls].filter((u): u is string => Boolean(u));
   } catch {
     return "ERROR" as const;
   }
@@ -181,10 +185,12 @@ async function moveProject(formData: FormData) {
 function ProjectFields({ p, captures = [], detailsReady }: { p?: Record<string, any>; captures?: string[]; detailsReady: boolean }) {
   const category = p?.category === "web" ? "web" : "data";
   const radio =
-    "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-600 transition has-[:checked]:border-indigo-600 has-[:checked]:bg-indigo-50 has-[:checked]:text-indigo-700 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-indigo-500/20";
+    "flex min-h-11 cursor-pointer items-center justify-center gap-2 rounded-xl border border-slate-200 bg-white text-sm font-semibold text-slate-600 transition has-[:checked]:border-navy-900 has-[:checked]:bg-navy-50 has-[:checked]:text-navy-800 has-[:focus-visible]:ring-4 has-[:focus-visible]:ring-gold-500/20";
 
   return (
     <div className="space-y-4">
+      <ProjectImport initialUrl={p?.demo_url ?? p?.repo_url ?? ""} />
+
       <Field label="Titre du projet">
         <input name="title" required defaultValue={p?.title ?? ""} placeholder="Ex : Dashboard des ventes" className={inputClass} />
       </Field>
@@ -220,7 +226,7 @@ function ProjectFields({ p, captures = [], detailsReady }: { p?: Record<string, 
         <p className="text-xs font-bold uppercase tracking-wider text-slate-500">Page détaillée</p>
         {!detailsReady && (
           <p className="rounded-lg bg-amber-50 px-3 py-2 text-xs text-amber-800">
-            Pour activer ces champs, exécute une fois db/a_propos_et_projets.sql dans Neon.
+            Base de données pas encore à jour : recharge la page dans un instant.
           </p>
         )}
         {p && detailsReady && <input type="hidden" name="has_details" value="1" />}
@@ -239,7 +245,7 @@ function ProjectFields({ p, captures = [], detailsReady }: { p?: Record<string, 
           <input name="repo_url" type="url" defaultValue={p?.repo_url ?? ""} placeholder="https://github.com/…" className={inputClass} />
         </Field>
 
-        <Field label="Ajouter des captures d'écran" hint="4 images maximum par envoi, 800 Ko chacune. La première sert d'image principale.">
+        <Field label="Ajouter des captures d'écran" hint="3 images maximum par envoi, 800 Ko chacune. La première sert d'image principale.">
           <input name="captures" type="file" accept="image/png,image/jpeg,image/webp,image/gif" multiple className={fileClass} />
         </Field>
 
@@ -270,7 +276,7 @@ function ProjectFields({ p, captures = [], detailsReady }: { p?: Record<string, 
 
       {p?.logo_url && (
         <label className="flex min-h-11 items-center gap-2.5 text-sm text-slate-600">
-          <input type="checkbox" name="remove_logo" className="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+          <input type="checkbox" name="remove_logo" className="h-4 w-4 rounded border-slate-300 text-navy-900" />
           Supprimer le logo actuel
         </label>
       )}
@@ -322,10 +328,10 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
 
   const total = projects.length;
   const stats = [
-    { label: "Total", value: total, tone: "bg-indigo-50 text-indigo-600", icon: "folder" },
+    { label: "Total", value: total, tone: "bg-navy-50 text-navy-900", icon: "folder" },
     { label: "En ligne", value: projects.filter((p) => p.published).length, tone: "bg-emerald-50 text-emerald-600", icon: "eye" },
     { label: "Data", value: projects.filter((p) => p.category === "data").length, tone: "bg-teal-50 text-teal-600", icon: "chart" },
-    { label: "Web", value: projects.filter((p) => p.category === "web").length, tone: "bg-violet-50 text-violet-600", icon: "edit" },
+    { label: "Web", value: projects.filter((p) => p.category === "web").length, tone: "bg-navy-50 text-navy-800", icon: "edit" },
   ];
 
   const okMsg: Record<string, string> = {
@@ -344,9 +350,9 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
           {{
             logo: "Logo trop lourd (300 Ko maximum) : rien n'a été enregistré.",
             capture: "Une capture est trop lourde (800 Ko maximum) : rien n'a été enregistré.",
-            captures: "4 captures maximum par envoi : rien n'a été enregistré.",
+            captures: "3 captures maximum par envoi : rien n'a été enregistré.",
             migration:
-              "Le projet est enregistré, mais pas sa page détaillée (description, lien du code, captures) : exécute une fois db/a_propos_et_projets.sql dans Neon.",
+              "Le projet est enregistré, mais pas sa page détaillée (description, lien du code, captures) : recharge la page puis réessaie.",
           }[sp.error] ?? "Le titre et le résumé sont obligatoires."}
         </Banner>
       )}
@@ -373,7 +379,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
         <form action={addProject} className={`${card} mt-3 space-y-4 p-4 sm:p-6`}>
           <ProjectFields detailsReady={detailsReady} />
           <label className="flex min-h-11 items-center gap-2.5 rounded-xl bg-slate-50 px-3 text-sm font-medium text-slate-700">
-            <input type="checkbox" name="published" defaultChecked className="h-4 w-4 rounded border-slate-300 text-indigo-600" />
+            <input type="checkbox" name="published" defaultChecked className="h-4 w-4 rounded border-slate-300 text-navy-900" />
             Rendre visible tout de suite sur le site
           </label>
           <button type="submit" className={`${btnPrimary} w-full`}>
@@ -407,7 +413,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
 
                 <div className="min-w-0 flex-1">
                   <div className="flex flex-wrap items-center gap-1.5">
-                    <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${p.category === "data" ? "bg-teal-50 text-teal-700" : "bg-violet-50 text-violet-700"}`}>
+                    <span className={`rounded-md px-2 py-0.5 text-[11px] font-semibold uppercase ${p.category === "data" ? "bg-teal-50 text-teal-700" : "bg-navy-50 text-navy-800"}`}>
                       {p.category === "data" ? "Data" : "Web"}
                     </span>
                     <span className={`inline-flex items-center gap-1 rounded-md px-2 py-0.5 text-[11px] font-medium ${p.published ? "bg-emerald-50 text-emerald-700" : "bg-amber-50 text-amber-700"}`}>
@@ -473,7 +479,7 @@ async function DashboardContent({ searchParams }: { searchParams: Promise<SP> })
 
               {/* Modification complète */}
               <details className="border-t border-slate-100">
-                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-indigo-600 transition hover:bg-indigo-50/50 sm:px-5 [&::-webkit-details-marker]:hidden">
+                <summary className="flex min-h-12 cursor-pointer list-none items-center gap-2 px-4 text-sm font-semibold text-navy-900 transition hover:bg-gold-50 sm:px-5 [&::-webkit-details-marker]:hidden">
                   <Icon name="edit" className="h-4 w-4" /> Modifier ce projet
                 </summary>
                 <form action={updateProject} className="space-y-4 bg-slate-50/70 p-4 sm:p-5">

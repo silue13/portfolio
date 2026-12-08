@@ -74,7 +74,7 @@ async function ProfileContent({ searchParams }: { searchParams: Promise<SP> }) {
       {error === "photo" && <Banner kind="error">Photo trop lourde (800 Ko maximum) : rien n&apos;a été enregistré.</Banner>}
       {error === "migration" && (
         <Banner kind="error">
-          Le profil est enregistré, mais pas la section « À propos » : exécute une fois le fichier db/a_propos_et_projets.sql dans Neon.
+          Le profil est enregistré, mais pas la section « À propos »  : recharge la page puis réessaie.
         </Banner>
       )}
 
@@ -159,7 +159,7 @@ async function ProfileContent({ searchParams }: { searchParams: Promise<SP> }) {
           {p.skills.length > 0 && (
             <div className="mt-3 flex flex-wrap gap-1.5">
               {p.skills.map((s) => (
-                <span key={s} className="rounded-full bg-indigo-50 px-2.5 py-1 text-xs font-medium text-indigo-700">{s}</span>
+                <span key={s} className="rounded-full bg-navy-50 px-2.5 py-1 text-xs font-medium text-navy-800">{s}</span>
               ))}
             </div>
           )}

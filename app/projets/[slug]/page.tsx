@@ -7,6 +7,7 @@ import { sql } from "@/lib/db";
 import { getProfile } from "@/lib/profile";
 import { displayUrl, parseTech, safeUrl } from "@/lib/utils";
 import RichText from "@/components/rich-text";
+import { TechTag } from "@/components/tech-chip";
 
 type Detail = {
   id: string;
@@ -223,8 +224,8 @@ async function ProjectContent({ params }: Props) {
                 <h2 className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">Technologies</h2>
                 <ul className="mt-3 flex flex-wrap gap-2">
                   {p.tech.map((t) => (
-                    <li key={t} className="rounded-md border border-slate-200 bg-white px-2.5 py-1 text-xs font-medium text-navy-800">
-                      {t}
+                    <li key={t}>
+                      <TechTag name={t} />
                     </li>
                   ))}
                 </ul>

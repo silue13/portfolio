@@ -13,6 +13,20 @@ export async function fileToDataUrl(file: FormDataEntryValue | null, maxBytes: n
   return `data:${file.type};base64,${buf.toString("base64")}`;
 }
 
+const DATA_URL_RE = /^data:(image\/(?:png|jpeg|webp|gif|avif|svg\+xml|x-icon|vnd\.microsoft\.icon));base64,([A-Za-z0-9+/]+={0,2})$/;
+
+/**
+ * Valide une image déjà encodée (récupérée par le remplissage automatique)
+ * et renvoyée par le formulaire dans un champ caché. null si absente ou invalide.
+ */
+export function dataUrlFromField(value: FormDataEntryValue | null, maxBytes: number): string | null {
+  if (typeof value !== "string" || !value) return null;
+  const m = DATA_URL_RE.exec(value);
+  if (!m) return null;
+  const bytes = Math.floor((m[2].length * 3) / 4);
+  return bytes > 0 && bytes <= maxBytes ? value : null;
+}
+
 /** Sert une data URL comme une vraie image, mise en cache par le navigateur. */
 export function dataUrlResponse(dataUrl: unknown): Response {
   const m = /^data:(image\/[\w.+-]+);base64,([\s\S]+)$/.exec(String(dataUrl ?? ""));
@@ -23,7 +37,8 @@ export function dataUrlResponse(dataUrl: unknown): Response {
       "Content-Type": m[1],
       "Cache-Control": "public, max-age=86400, stale-while-revalidate=604800",
       "X-Content-Type-Options": "nosniff",
-      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'",
+      // sandbox : un SVG ouvert directement ne peut exécuter aucun script
+      "Content-Security-Policy": "default-src 'none'; style-src 'unsafe-inline'; sandbox",
     },
   });
 }

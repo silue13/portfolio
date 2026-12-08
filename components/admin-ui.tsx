@@ -31,12 +31,12 @@ export function Icon({ name, className = "h-5 w-5" }: { name: string; className?
 export const card = "rounded-2xl border border-slate-200/80 bg-white shadow-sm";
 export const btnBase =
   "inline-flex min-h-11 items-center justify-center gap-2 rounded-xl px-4 text-sm font-semibold transition active:scale-[0.98] focus-visible:outline-2";
-export const btnPrimary = `${btnBase} bg-gradient-to-r from-indigo-600 to-violet-600 text-white shadow-md shadow-indigo-600/20 hover:from-indigo-500 hover:to-violet-500`;
+export const btnPrimary = `${btnBase} bg-navy-900 text-gold-200 shadow-md shadow-navy-900/20 hover:bg-navy-800`;
 export const btnGhost = `${btnBase} border border-slate-200 bg-white text-slate-700 hover:bg-slate-50`;
 export const iconBtn =
   "inline-flex h-10 min-w-10 items-center justify-center gap-1.5 rounded-lg border border-slate-200 bg-white px-2.5 text-xs font-medium text-slate-600 transition hover:bg-slate-50 disabled:cursor-not-allowed disabled:opacity-40";
 export const fileClass =
-  "w-full text-sm text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-indigo-50 file:px-3.5 file:py-2.5 file:text-sm file:font-semibold file:text-indigo-700 hover:file:bg-indigo-100";
+  "w-full text-sm text-slate-500 file:mr-3 file:rounded-lg file:border-0 file:bg-navy-50 file:px-3.5 file:py-2.5 file:text-sm file:font-semibold file:text-navy-800 hover:file:bg-navy-100";
 
 /* ---------- composants ---------- */
 export function PageHeader({ title, subtitle, action }: { title: string; subtitle?: string; action?: ReactNode }) {
@@ -79,7 +79,7 @@ export function Banner({ kind, children }: { kind: "ok" | "error"; children: Rea
 export function CardTitle({ icon, children }: { icon: string; children: ReactNode }) {
   return (
     <div className="mb-4 flex items-center gap-2.5 border-b border-slate-100 pb-3">
-      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-indigo-50 text-indigo-600">
+      <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-navy-50 text-navy-900">
         <Icon name={icon} className="h-4 w-4" />
       </span>
       <h2 className="text-sm font-bold text-slate-900 sm:text-base">{children}</h2>
