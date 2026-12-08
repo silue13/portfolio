@@ -19,11 +19,10 @@ export default function AdminNav({ unread = 0 }: { unread?: number }) {
   return (
     <>
       {/* ----- Barre latérale (ordinateur) ----- */}
-      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-slate-950 p-4 lg:flex">
+      <aside className="fixed inset-y-0 left-0 z-40 hidden w-64 flex-col bg-navy-950 p-4 lg:flex">
         <div className="flex items-center gap-3 px-2 py-3">
-          <span className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-indigo-500 to-violet-500 text-sm font-bold text-white shadow-lg shadow-indigo-500/30">
-            AD
-          </span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" width={40} height={40} className="h-10 w-10" />
           <div>
             <p className="text-sm font-bold text-white">Espace Admin</p>
             <p className="text-xs text-slate-500">Gère ton portfolio</p>
@@ -39,7 +38,7 @@ export default function AdminNav({ unread = 0 }: { unread?: number }) {
                 isActive(t.href) ? "bg-white/10 text-white" : "text-slate-400 hover:bg-white/5 hover:text-white"
               }`}
             >
-              <Icon name={t.icon} className={`h-5 w-5 ${isActive(t.href) ? "text-indigo-400" : ""}`} />
+              <Icon name={t.icon} className={`h-5 w-5 ${isActive(t.href) ? "text-gold-300" : ""}`} />
               <span className="flex-1">{t.label}</span>
               {t.href === "/admin/messages" && unread > 0 && (
                 <span className="rounded-full bg-rose-500 px-2 py-0.5 text-[10px] font-bold text-white">{unread}</span>
@@ -61,9 +60,10 @@ export default function AdminNav({ unread = 0 }: { unread?: number }) {
       </aside>
 
       {/* ----- Barre du haut (téléphone) ----- */}
-      <header className="sticky top-0 z-40 flex items-center justify-between bg-slate-950 px-4 py-3 text-white lg:hidden">
+      <header className="sticky top-0 z-40 flex items-center justify-between bg-navy-950 px-4 py-3 text-white lg:hidden">
         <div className="flex items-center gap-2.5">
-          <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-violet-500 text-xs font-bold">AD</span>
+          {/* eslint-disable-next-line @next/next/no-img-element */}
+          <img src="/logo.svg" alt="" width={32} height={32} className="h-8 w-8" />
           <span className="text-sm font-bold">Espace Admin</span>
         </div>
         <div className="flex items-center gap-1">
@@ -85,7 +85,7 @@ export default function AdminNav({ unread = 0 }: { unread?: number }) {
             key={t.href}
             href={t.href}
             className={`relative flex flex-col items-center gap-0.5 py-2.5 text-[11px] font-semibold transition ${
-              isActive(t.href) ? "text-indigo-600" : "text-slate-500"
+              isActive(t.href) ? "text-navy-900" : "text-slate-500"
             }`}
           >
             <Icon name={t.icon} className="h-6 w-6" />

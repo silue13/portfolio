@@ -10,9 +10,9 @@ import ContactForm from "@/components/contact-form";
 function SectionTitle({ label, title }: { label: string; title: string }) {
   return (
     <div className="mb-6 sm:mb-10">
-      <p className="text-xs font-semibold uppercase tracking-widest text-indigo-600 sm:text-sm">{label}</p>
-      <h2 className="mt-1.5 text-2xl font-bold tracking-tight text-slate-900 sm:mt-2 sm:text-3xl">{title}</h2>
-      <div className="mt-3 h-1 w-12 rounded-full bg-gradient-to-r from-indigo-500 to-emerald-400" />
+      <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700 sm:text-sm">{label}</p>
+      <h2 className="mt-1.5 font-display text-3xl font-bold tracking-tight text-navy-950 sm:mt-2 sm:text-4xl">{title}</h2>
+      <div className="mt-3 h-1 w-14 rounded-full bg-gold-gradient" />
     </div>
   );
 }
@@ -92,13 +92,13 @@ function getSkillIcon(name: string): SkillIconInfo {
     words.length > 1
       ? (words[0][0] + words[1][0]).toUpperCase()
       : (name || "").trim().slice(0, 2).toUpperCase();
-  return { kind: "badge", text: initials || "?", bg: "#E0E7FF", fg: "#4338CA" };
+  return { kind: "badge", text: initials || "?", bg: "#EEF2F8", fg: "#11273F" };
 }
 
 function SkillChip({ name }: { name: string }) {
   const icon = getSkillIcon(name);
   return (
-    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-2 pr-3.5 text-xs sm:text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:shadow-md">
+    <span className="inline-flex items-center gap-2 rounded-full border border-slate-200 bg-white py-1.5 pl-2 pr-3.5 text-xs sm:text-sm font-medium text-slate-700 shadow-sm transition hover:-translate-y-0.5 hover:border-gold-300 hover:shadow-md">
       {icon.kind === "img" ? (
         // eslint-disable-next-line @next/next/no-img-element
         <img src={icon.src} alt="" loading="lazy" className="h-5 w-5 sm:h-6 sm:w-6 object-contain" />
@@ -169,7 +169,7 @@ function ContactCard({
     <a
       href={href}
       {...(external ? { target: "_blank", rel: "noopener noreferrer" } : {})}
-      className="group flex items-center gap-3.5 sm:gap-4 rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 p-3.5 sm:p-4 text-left transition hover:-translate-y-0.5 hover:border-white/25 hover:bg-white/10"
+      className="group flex items-center gap-3.5 sm:gap-4 rounded-xl sm:rounded-2xl border border-white/10 bg-white/5 p-3.5 sm:p-4 text-left transition hover:-translate-y-0.5 hover:border-gold-400/40 hover:bg-white/10"
     >
       <span className={`flex h-11 w-11 sm:h-12 sm:w-12 shrink-0 items-center justify-center rounded-xl ${color}`}>{icon}</span>
       <span className="min-w-0">
@@ -208,7 +208,7 @@ async function ProjectsList() {
 
   if (projects.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500 sm:text-sm">
+      <p className="rounded-2xl border border-dashed border-gold-300 bg-gold-50/40 p-8 text-center text-xs text-slate-500 sm:text-sm">
         Les projets arrivent bientôt.
       </p>
     );
@@ -231,22 +231,22 @@ async function Parcours() {
 
   if (items.length === 0) {
     return (
-      <p className="rounded-2xl border border-dashed border-slate-300 p-8 text-center text-xs text-slate-500 sm:text-sm">
+      <p className="rounded-2xl border border-dashed border-gold-300 bg-gold-50/40 p-8 text-center text-xs text-slate-500 sm:text-sm">
         Le parcours sera bientôt détaillé.
       </p>
     );
   }
 
   return (
-    <ul className="relative ml-2 space-y-6 border-l-2 border-indigo-200 pl-4 sm:ml-4 sm:space-y-8 sm:pl-8">
+    <ul className="relative ml-2 space-y-6 border-l-2 border-gold-300 pl-4 sm:ml-4 sm:space-y-8 sm:pl-8">
       {items.map((i) => {
         const period = formatPeriod(i.start_year, i.end_year);
         return (
           <li key={i.id} className="relative">
-            <span className="absolute -left-[23px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-indigo-600 shadow sm:-left-[39px] sm:h-4 sm:w-4 sm:border-4" />
-            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:shadow-md sm:rounded-2xl sm:p-5">
+            <span className="absolute -left-[23px] top-1.5 h-3.5 w-3.5 rounded-full border-2 border-white bg-gold-500 shadow ring-2 ring-gold-200 sm:-left-[39px] sm:h-4 sm:w-4 sm:border-4" />
+            <div className="rounded-xl border border-slate-200 bg-white p-4 shadow-sm transition hover:-translate-y-0.5 hover:border-gold-300 hover:shadow-md sm:rounded-2xl sm:p-5">
               <div className="flex flex-wrap items-center gap-2">
-                <span className="rounded-full bg-indigo-50 px-2.5 py-0.5 text-[11px] font-semibold text-indigo-700 sm:text-xs">
+                <span className="rounded-full bg-navy-50 px-2.5 py-0.5 text-[11px] font-semibold text-navy-800 sm:text-xs">
                   {i.kind === "diplome" ? "Diplôme" : "Formation"}
                 </span>
                 {period && <span className="text-[11px] font-medium text-slate-500 sm:text-xs">{period}</span>}
@@ -281,70 +281,91 @@ async function HomeContent() {
   const github = safeUrl(profile.github);
   const linkedin = safeUrl(profile.linkedin);
   const hasContacts = Boolean(EMAIL || phoneDigits || github || linkedin);
-  const initials =
-    NAME.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join("").toUpperCase() || "P";
+
+  // données structurées (SEO) : aide Google à comprendre qui tu es
+  const jsonLd = {
+    "@context": "https://schema.org",
+    "@type": "Person",
+    name: NAME,
+    jobTitle: TITLE,
+    ...(BIO ? { description: BIO } : {}),
+    ...(EMAIL ? { email: `mailto:${EMAIL}` } : {}),
+    sameAs: [github, linkedin].filter(Boolean),
+    knowsAbout: SKILLS,
+  };
 
   return (
-    <div className="min-h-screen bg-white text-slate-900">
+    <div className="min-h-screen bg-white text-navy-950">
+      <script
+        type="application/ld+json"
+        dangerouslySetInnerHTML={{ __html: JSON.stringify(jsonLd).replace(/</g, "\\u003c") }}
+      />
       <a
         href="#projets"
-        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-slate-900"
+        className="sr-only focus:not-sr-only focus:fixed focus:left-3 focus:top-3 focus:z-[60] focus:rounded-lg focus:bg-white focus:px-3 focus:py-2 focus:text-sm focus:font-semibold focus:text-navy-950"
       >
         Aller au contenu
       </a>
 
-      <header className="sticky top-0 z-50 border-b border-white/10 bg-slate-950/80 backdrop-blur-md">
+      <header className="sticky top-0 z-50 border-b border-gold-400/15 bg-navy-950/95 backdrop-blur-md">
         <nav aria-label="Navigation principale" className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5">
-          <a href="#accueil" className="flex items-center gap-2.5 text-white">
-            <span className="flex h-8 w-8 items-center justify-center rounded-lg bg-gradient-to-br from-indigo-500 to-purple-500 text-xs font-bold shadow">
-              {initials}
-            </span>
+          <a href="#accueil" aria-label={`${NAME} — accueil`} className="flex items-center gap-2.5 text-white">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9" />
             <span className="max-w-[10rem] truncate text-xs font-bold tracking-wide sm:max-w-none sm:text-sm">{NAME}</span>
           </a>
           <div className="flex items-center gap-4 text-xs text-slate-300 sm:gap-6 sm:text-sm">
-            <a href="#projets" className="transition hover:text-white">Projets</a>
-            <a href="#parcours" className="transition hover:text-white">Parcours</a>
-            <a href="#contact" className="rounded-lg bg-white/10 px-3 py-1.5 font-medium text-white transition hover:bg-white/20">Contact</a>
+            <a href="#projets" className="transition hover:text-gold-200">Projets</a>
+            <a href="#parcours" className="transition hover:text-gold-200">Parcours</a>
+            <a href="#contact" className="rounded-lg border border-gold-400/40 px-3 py-1.5 font-medium text-gold-200 transition hover:bg-gold-400/10">Contact</a>
           </div>
         </nav>
       </header>
 
       <main>
         {/* Accueil */}
-        <section id="accueil" className="bg-grid relative overflow-hidden bg-slate-950 text-white">
-          <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-indigo-600/30 blur-3xl sm:h-96 sm:w-96" />
-          <div className="pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full bg-emerald-500/20 blur-3xl sm:h-96 sm:w-96" />
+        <section id="accueil" className="bg-grid relative overflow-hidden bg-navy-950 text-white">
+          <div className="pointer-events-none absolute -top-32 left-1/4 h-80 w-80 rounded-full bg-navy-700/60 blur-3xl sm:h-96 sm:w-96" />
+          <div className="pointer-events-none absolute -bottom-32 right-1/4 h-80 w-80 rounded-full bg-gold-500/15 blur-3xl sm:h-96 sm:w-96" />
 
-          <div className="animate-fade-up relative mx-auto max-w-5xl px-4 py-16 sm:px-6 sm:py-24 lg:py-32">
-            <p className="inline-flex items-center gap-2 rounded-full border border-white/15 bg-white/5 px-3 py-1 text-[11px] text-slate-300 sm:text-xs">
-              <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+          <div className="relative mx-auto grid max-w-5xl items-center gap-10 px-4 py-16 sm:px-6 sm:py-24 lg:grid-cols-[1fr_auto] lg:gap-16 lg:py-28">
+          <div className="animate-fade-up">
+            <p className="inline-flex items-center gap-2 rounded-full border border-gold-400/25 bg-white/5 px-3 py-1 text-[11px] text-slate-300 sm:text-xs">
+              <span className="h-2 w-2 animate-pulse rounded-full bg-gold-300" />
               Disponible pour de nouveaux projets
             </p>
 
-            <h1 className="mt-5 text-3xl font-extrabold tracking-tight sm:text-5xl lg:text-6xl">
+            <h1 className="mt-5 font-display text-4xl font-bold tracking-tight sm:text-5xl lg:text-6xl">
               Salut, je suis{" "}
-              <span className="bg-gradient-to-r from-indigo-400 via-purple-400 to-emerald-400 bg-clip-text text-transparent">{NAME}</span>
+              <span className="text-gold-gradient">{NAME}</span>
             </h1>
 
             <p className="mt-3 text-base font-medium text-slate-300 sm:text-xl">{TITLE}</p>
             {BIO && <p className="mt-4 max-w-xl text-sm leading-relaxed text-slate-400">{BIO}</p>}
 
             <div className="mt-7 flex flex-col gap-3 sm:mt-8 sm:flex-row">
-              <a href="#projets" className="w-full rounded-xl bg-indigo-600 px-6 py-3.5 text-center text-sm font-semibold text-white shadow-lg shadow-indigo-600/25 transition hover:bg-indigo-500 active:scale-[0.99] sm:w-auto">
+              <a href="#projets" className="w-full rounded-xl bg-gold-gradient px-6 py-3.5 text-center text-sm font-semibold text-navy-950 shadow-lg shadow-gold-500/20 transition hover:brightness-110 active:scale-[0.99] sm:w-auto">
                 Voir mes projets
               </a>
-              <a href="#contact" className="w-full rounded-xl border border-white/20 px-6 py-3.5 text-center text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.99] sm:w-auto">
+              <a href="#contact" className="w-full rounded-xl border border-gold-400/40 px-6 py-3.5 text-center text-sm font-semibold text-white transition hover:bg-white/10 active:scale-[0.99] sm:w-auto">
                 Me contacter
               </a>
             </div>
+          </div>
+
+          <div className="animate-fade-up relative mx-auto hidden w-56 sm:block md:w-64 lg:w-80" aria-hidden="true">
+            <div className="absolute inset-6 rounded-full bg-gold-400/20 blur-3xl" />
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src="/logo.svg" alt="" width={320} height={320} className="animate-float relative h-auto w-full drop-shadow-[0_20px_40px_rgba(0,0,0,0.45)]" />
+          </div>
           </div>
         </section>
 
         {/* Compétences */}
         {SKILLS.length > 0 && (
-          <section aria-label="Compétences" className="border-b border-slate-200 bg-slate-50">
+          <section aria-label="Compétences" className="border-b border-slate-200 bg-gold-50/50">
             <div className="mx-auto max-w-5xl px-4 py-8 text-center sm:px-6 sm:py-10">
-              <p className="text-xs font-semibold uppercase tracking-widest text-slate-400">Technologies & outils</p>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-700">Technologies & outils</p>
               <div className="mt-4 flex flex-wrap items-center justify-center gap-2 sm:gap-3">
                 {SKILLS.map((s) => (
                   <SkillChip key={s} name={s} />
@@ -363,7 +384,7 @@ async function HomeContent() {
         </section>
 
         {/* Parcours */}
-        <section id="parcours" className="scroll-mt-16 bg-slate-50 py-14 sm:py-20 lg:py-24">
+        <section id="parcours" className="scroll-mt-16 bg-gold-50/50 py-14 sm:py-20 lg:py-24">
           <div className="mx-auto max-w-3xl px-4 sm:px-6">
             <SectionTitle label="Formation" title="Parcours & formations" />
             <Suspense fallback={<Skeleton />}>
@@ -373,11 +394,11 @@ async function HomeContent() {
         </section>
 
         {/* Contact */}
-        <section id="contact" className="scroll-mt-16 bg-slate-950 py-14 text-white sm:py-20 lg:py-24">
+        <section id="contact" className="bg-grid scroll-mt-16 bg-navy-950 py-14 text-white sm:py-20 lg:py-24">
           <div className="mx-auto grid max-w-5xl gap-10 px-4 sm:px-6 lg:grid-cols-2 lg:gap-14">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-widest text-indigo-400 sm:text-sm">Contact</p>
-              <h2 className="mt-1.5 text-2xl font-bold sm:mt-2 sm:text-3xl">Travaillons ensemble</h2>
+              <p className="text-xs font-semibold uppercase tracking-[0.2em] text-gold-400 sm:text-sm">Contact</p>
+              <h2 className="mt-1.5 font-display text-3xl font-bold sm:mt-2 sm:text-4xl">Travaillons ensemble</h2>
               <p className="mt-3 text-sm leading-relaxed text-slate-400">
                 Un projet data, une application web ou une question ? Écris-moi via le formulaire ou directement sur l&apos;un de ces canaux.
               </p>
@@ -385,7 +406,7 @@ async function HomeContent() {
               {hasContacts && (
                 <div className="mt-8 grid gap-3">
                   {EMAIL && (
-                    <ContactCard href={`mailto:${EMAIL}`} external={false} icon={<MailIcon />} label="E-mail" value={EMAIL} color="bg-indigo-500/20 text-indigo-300" />
+                    <ContactCard href={`mailto:${EMAIL}`} external={false} icon={<MailIcon />} label="E-mail" value={EMAIL} color="bg-gold-500/15 text-gold-300" />
                   )}
                   {phoneDigits && (
                     <ContactCard href={`https://wa.me/${phoneDigits}`} icon={<WhatsAppIcon />} label="WhatsApp" value={`+${phoneDigits}`} color="bg-emerald-500/20 text-emerald-300" />
@@ -405,9 +426,11 @@ async function HomeContent() {
         </section>
       </main>
 
-      <footer className="border-t border-white/10 bg-slate-950 py-6 text-center text-[11px] text-slate-500 sm:text-xs">
+      <footer className="border-t border-gold-400/15 bg-navy-950 py-8 text-center text-[11px] text-slate-400 sm:text-xs">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img src="/logo.svg" alt="" width={40} height={40} className="mx-auto mb-3 h-10 w-10 opacity-90" />
         <p>© {new Date().getFullYear()} {NAME}. Tous droits réservés.</p>
-        <a href="#accueil" className="mt-1 inline-block transition hover:text-slate-300">↑ Haut de page</a>
+        <a href="#accueil" className="mt-1 inline-block transition hover:text-gold-200">↑ Haut de page</a>
       </footer>
     </div>
   );
@@ -415,7 +438,7 @@ async function HomeContent() {
 
 export default function Home() {
   return (
-    <Suspense fallback={<div className="min-h-screen bg-slate-950" />}>
+    <Suspense fallback={<div className="min-h-screen bg-navy-950" />}>
       <HomeContent />
     </Suspense>
   );

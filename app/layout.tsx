@@ -1,5 +1,5 @@
 import type { Metadata, Viewport } from "next";
-import { Geist, Geist_Mono } from "next/font/google";
+import { Geist, Geist_Mono, Playfair_Display } from "next/font/google";
 import "./globals.css";
 
 const geistSans = Geist({
@@ -10,6 +10,12 @@ const geistSans = Geist({
 const geistMono = Geist_Mono({
   variable: "--font-geist-mono",
   subsets: ["latin"],
+});
+
+const playfair = Playfair_Display({
+  variable: "--font-display-serif",
+  subsets: ["latin"],
+  weight: ["600", "700"],
 });
 
 const siteUrl = process.env.NEXT_PUBLIC_SITE_URL;
@@ -27,12 +33,17 @@ export const metadata: Metadata = {
     title: "Portfolio | Data Analyst & Développeur Web",
     description: "Portfolio de projets data et web : analyse de données, tableaux de bord et applications web.",
   },
+  twitter: {
+    card: "summary_large_image",
+    title: "Portfolio | Data Analyst & Développeur Web",
+    description: "Portfolio de projets data et web : analyse de données, tableaux de bord et applications web.",
+  },
 };
 
 export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
-  themeColor: "#020617",
+  themeColor: "#0a1628",
 };
 
 export default function RootLayout({
@@ -43,7 +54,7 @@ export default function RootLayout({
   return (
     <html
       lang="fr"
-      className={`${geistSans.variable} ${geistMono.variable} h-full antialiased`}
+      className={`${geistSans.variable} ${geistMono.variable} ${playfair.variable} h-full antialiased`}
     >
       <body className="min-h-full flex flex-col font-sans">{children}</body>
     </html>
