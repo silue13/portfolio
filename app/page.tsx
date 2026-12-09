@@ -214,17 +214,17 @@ async function HomeContent() {
       </a>
 
       <header className="sticky top-0 z-50 border-b border-gold-400/15 bg-navy-950/95 backdrop-blur-md">
-        <nav aria-label="Navigation principale" className="mx-auto flex max-w-5xl items-center justify-between px-4 py-3 sm:px-6 sm:py-3.5">
-          <a href="#accueil" aria-label={`${NAME} — accueil`} className="flex items-center gap-2.5 text-white">
+        <nav aria-label="Navigation principale" className="mx-auto flex max-w-5xl items-center justify-between gap-3 px-4 py-3 sm:px-6 sm:py-3.5">
+          <a href="#accueil" aria-label={`${NAME} — accueil`} className="flex min-w-0 items-center gap-2.5 text-white">
             {/* eslint-disable-next-line @next/next/no-img-element */}
-            <img src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9" />
-            <span className="max-w-[10rem] truncate text-xs font-bold tracking-wide sm:max-w-none sm:text-sm">{NAME}</span>
+            <img src="/logo.svg" alt="" width={36} height={36} className="h-9 w-9 shrink-0" />
+            <span className="hidden truncate text-sm font-bold tracking-wide md:inline">{NAME}</span>
           </a>
-          <div className="flex items-center gap-4 text-xs text-slate-300 sm:gap-6 sm:text-sm">
+          <div className="flex shrink-0 items-center gap-3 text-sm text-slate-300 sm:gap-6">
             {hasAbout && <a href="#a-propos" className="hidden transition hover:text-gold-200 sm:inline">À propos</a>}
             <a href="#projets" className="transition hover:text-gold-200">Projets</a>
             <a href="#parcours" className="transition hover:text-gold-200">Parcours</a>
-            <a href="#contact" className="rounded-lg border border-gold-400/40 px-3 py-1.5 font-medium text-gold-200 transition hover:bg-gold-400/10">Contact</a>
+            <a href="#contact" className="whitespace-nowrap rounded-lg border border-gold-400/40 px-3 py-1.5 font-medium text-gold-200 transition hover:bg-gold-400/10">Contact</a>
           </div>
         </nav>
       </header>
